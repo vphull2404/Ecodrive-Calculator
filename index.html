@@ -5,7 +5,508 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Plymovent monthly tree donation calculator powered by EcoDrive.">
   <title>Plymovent Tree Donation Calculator</title>
-  <link rel="stylesheet" href="styles.css">
+  <style>
+:root {
+      --green-950: #073d20;
+      --green-900: #0b4b29;
+      --green-800: #126334;
+      --green-700: #1f7a3d;
+      --green-100: #e8f3e8;
+      --green-50: #f5f9f4;
+      --yellow: #ffd500;
+      --text: #18251d;
+      --muted: #657068;
+      --line: #dfe7df;
+      --white: #ffffff;
+      --shadow: 0 16px 40px rgba(21, 60, 34, 0.11);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #f7faf7, #edf4ee);
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      width: min(1500px, calc(100% - 24px));
+      margin: 12px auto;
+      overflow: hidden;
+      border: 1px solid #e1e9e2;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 24px 70px rgba(15, 58, 31, 0.13);
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      align-items: center;
+      gap: 34px;
+      padding: 24px 30px 20px;
+      background: var(--white);
+    }
+
+    .logo {
+      display: block;
+      width: min(100%, 330px);
+      height: auto;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .title-icon {
+      display: grid;
+      flex: 0 0 58px;
+      width: 58px;
+      height: 58px;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green-900);
+      box-shadow: 0 8px 18px rgba(11, 75, 41, 0.24);
+      font-size: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--green-950);
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      min-height: 790px;
+    }
+
+    .workspace {
+      padding: 0 24px 24px;
+    }
+
+    .result-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+      gap: 24px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      border: 1px solid #dce6dc;
+      border-radius: 22px;
+      background:
+        radial-gradient(circle at 8% 50%, rgba(80, 148, 63, 0.12), transparent 20%),
+        linear-gradient(135deg, #fbfdf8, #f1f7ed);
+      box-shadow: var(--shadow);
+    }
+
+    .result-label {
+      margin: 0 0 8px;
+      color: var(--green-800);
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .result-value {
+      display: flex;
+      align-items: baseline;
+      gap: 13px;
+      margin: 0;
+      color: var(--green-950);
+    }
+
+    .result-value strong {
+      font-size: clamp(4rem, 8vw, 6.4rem);
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+    }
+
+    .result-value span {
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      font-weight: 800;
+    }
+
+    .result-note {
+      margin: 14px 0 0;
+      max-width: 620px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .result-actions {
+      min-width: 0;
+      padding: 20px 0 0;
+      border-left: 0;
+      border-top: 1px solid #d6dfd6;
+      display: grid;
+      grid-template-columns: minmax(220px, 304px) minmax(0, 1fr);
+      align-items: center;
+      gap: 18px;
+    }
+
+    .result-actions .btn {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .result-actions p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(340px, 0.78fr);
+      gap: 20px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--white);
+      box-shadow: 0 12px 30px rgba(22, 62, 36, 0.07);
+    }
+
+    .calculator-card, .history-card { padding: 26px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--green-950);
+      font-size: 1.35rem;
+      letter-spacing: -0.025em;
+    }
+
+    .section-title::before {
+      content: "●";
+      color: var(--green-700);
+      font-size: 0.75rem;
+    }
+
+    .section-copy {
+      margin: 7px 0 22px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 10px;
+    }
+
+    .field-icon {
+      display: grid;
+      min-height: 54px;
+      place-items: center;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(135deg, #55a23f, #23793c);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      padding: 0 15px;
+      border: 1px solid #cfd8d0;
+      border-radius: 11px;
+      background: #fbfcfb;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--green-700);
+      box-shadow: 0 0 0 4px rgba(31, 122, 61, 0.11);
+    }
+
+    .prefix {
+      margin-right: 7px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.02rem;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 14px 18px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform 150ms ease, opacity 150ms ease, box-shadow 150ms ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--green-800), var(--green-950));
+      box-shadow: 0 9px 18px rgba(11, 75, 41, 0.2);
+    }
+
+    .btn-secondary {
+      color: var(--green-900);
+      border: 1px solid #cfd9d0;
+      background: white;
+    }
+
+    .btn-save {
+      width: 100%;
+      color: white;
+      background: linear-gradient(135deg, var(--green-800), var(--green-950));
+      box-shadow: 0 9px 18px rgba(11, 75, 41, 0.2);
+    }
+
+    .status {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--green-700);
+      font-size: 0.88rem;
+      font-weight: 750;
+    }
+
+    .history-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 330px;
+    }
+
+    th, td {
+      padding: 15px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+    }
+
+    th:last-child, td:last-child { text-align: right; }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    .empty-row td {
+      padding: 34px 10px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .history-footer {
+      margin-top: auto;
+      padding: 15px;
+      border-radius: 11px;
+      color: var(--muted);
+      background: var(--green-50);
+      font-size: 0.83rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .forest-panel {
+      position: relative;
+      overflow: hidden;
+      min-height: 100%;
+      background:
+        linear-gradient(180deg, rgba(5, 44, 20, 0.05), rgba(3, 34, 15, 0.72)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 1100'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23d7e9a7'/%3E%3Cstop offset='.48' stop-color='%235b8f3a'/%3E%3Cstop offset='1' stop-color='%230d3e20'/%3E%3C/linearGradient%3E%3CradialGradient id='b' cx='.55' cy='.08' r='.45'%3E%3Cstop stop-color='%23fff7ba' stop-opacity='.95'/%3E%3Cstop offset='1' stop-color='%23fff7ba' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='700' height='1100' fill='url(%23a)'/%3E%3Crect width='700' height='600' fill='url(%23b)'/%3E%3Cg fill='%23134425'%3E%3Crect x='35' width='34' height='920'/%3E%3Crect x='120' width='23' height='880'/%3E%3Crect x='218' width='42' height='940'/%3E%3Crect x='340' width='27' height='870'/%3E%3Crect x='445' width='39' height='930'/%3E%3Crect x='575' width='29' height='900'/%3E%3Crect x='650' width='22' height='850'/%3E%3C/g%3E%3Cg fill='%23296836' opacity='.9'%3E%3Ccircle cx='60' cy='230' r='110'/%3E%3Ccircle cx='175' cy='170' r='120'/%3E%3Ccircle cx='310' cy='240' r='145'/%3E%3Ccircle cx='470' cy='165' r='140'/%3E%3Ccircle cx='620' cy='240' r='135'/%3E%3C/g%3E%3Cpath d='M0 780 Q160 700 310 780 T700 760 V1100 H0Z' fill='%23092918'/%3E%3Cg transform='translate(350 650)'%3E%3Cpath d='M0 250 C-35 135 -20 45 0 0 C20 45 35 135 0 250Z' fill='%237eaa38'/%3E%3Cpath d='M0 130 C-105 90 -150 22 -142 -28 C-75 -20 -22 15 0 75Z' fill='%23a8d248'/%3E%3Cpath d='M0 150 C95 100 140 33 132 -20 C72 -15 20 20 0 88Z' fill='%2396c33c'/%3E%3Crect x='-5' y='135' width='10' height='175' rx='5' fill='%236a4a22'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
+    }
+
+    .forest-copy {
+      position: absolute;
+      top: 90px;
+      left: 54px;
+      right: 42px;
+      color: white;
+    }
+
+    .forest-copy h2 {
+      margin: 0;
+      max-width: 310px;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      text-shadow: 0 3px 16px rgba(0,0,0,.25);
+    }
+
+    .yellow-line {
+      width: 48px;
+      height: 5px;
+      margin-top: 22px;
+      background: var(--yellow);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 18px 30px;
+      color: white;
+      background: linear-gradient(90deg, var(--green-950), var(--green-800));
+      font-size: 0.88rem;
+    }
+
+    .footer span:last-child::after {
+      content: "";
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      margin-left: 12px;
+      vertical-align: -2px;
+      background: var(--yellow);
+    }
+
+    @media (max-width: 1050px) {
+      .content { grid-template-columns: 1fr; }
+      .forest-panel { min-height: 440px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .header { grid-template-columns: 1fr; gap: 18px; }
+      .logo { width: 280px; }
+      .cards, .result-card { grid-template-columns: 1fr; }
+      .result-actions { padding: 20px 0 0; border-left: 0; border-top: 1px solid #d6dfd6; }
+      .button-row { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; }
+    }
+
+    @media (max-width: 540px) {
+      .app { width: calc(100% - 12px); margin: 6px auto; border-radius: 20px; }
+      .header, .workspace { padding-left: 16px; padding-right: 16px; }
+      .title-wrap { align-items: flex-start; }
+      .title-icon { flex-basis: 48px; width: 48px; height: 48px; }
+      .calculator-card, .history-card, .result-card { padding: 20px; }
+      .forest-copy { left: 28px; right: 28px; }
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+      transform: none;
+    }
+
+    .cloud-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cloud-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-700);
+    }
+
+    .cloud-status.is-error::before { background: #b42318; }
+
+
+    /* Cumulative scorecard layout */
+    .result-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .result-block { min-width: 0; }
+
+    .cumulative-block {
+      padding-left: 28px;
+      border-left: 1px solid #d6dfd6;
+    }
+
+    .cumulative-value strong {
+      font-size: clamp(3.2rem, 6vw, 5.2rem);
+    }
+
+    @media (max-width: 900px) {
+      .result-metrics { grid-template-columns: 1fr; gap: 22px; }
+      .cumulative-block { padding-left: 0; padding-top: 22px; border-left: 0; border-top: 1px solid #d6dfd6; }
+    }
+
+    @media (max-width: 540px) {
+      .result-actions {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .result-actions p { text-align: center; }
+      .result-value { gap: 8px; flex-wrap: wrap; }
+      .result-value strong, .cumulative-value strong { font-size: clamp(3rem, 17vw, 4.4rem); }
+      .result-value span { font-size: 1.2rem; }
+      .header { padding-top: 18px; }
+      .logo { width: min(100%, 240px); }
+      .content { min-height: auto; }
+      .forest-panel { min-height: 320px; }
+      th, td { padding: 13px 6px; }
+    }
+
+  </style>
 </head>
 <body>
 <main class="app">
@@ -124,6 +625,189 @@
       <span>Together for a cleaner, greener future.</span>
     </footer>
   </main>
-  <script type="module" src="app.js"></script>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+import {
+  collection,
+  doc,
+  getFirestore,
+  onSnapshot,
+  serverTimestamp,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZW47JGAWO_caU5GFo5XHxZFlOhOhUYj4",
+  authDomain: "plymovent-tree-calculator.firebaseapp.com",
+  projectId: "plymovent-tree-calculator",
+  storageBucket: "plymovent-tree-calculator.firebasestorage.app",
+  messagingSenderId: "183173714595",
+  appId: "1:183173714595:web:9be3de7b42d06deb7ca516"
+};
+
+const CAD_TO_USD_RATE = 0.71;
+const TREE_COST_USD = 0.45;
+const TREES_PER_ORDER = 5;
+const COLLECTION_NAME = "monthlyTreeDonations";
+const STARTING_TREE_TOTAL = 18011;
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const form = document.getElementById("treeForm");
+const cadInput = document.getElementById("cadDonation");
+const usdInput = document.getElementById("usdDonation");
+const ordersInput = document.getElementById("orders");
+const totalTreesEl = document.getElementById("totalTrees");
+const cumulativeTreesEl = document.getElementById("cumulativeTrees");
+const resultNote = document.getElementById("resultNote");
+const statusMessage = document.getElementById("statusMessage");
+const historyBody = document.getElementById("historyBody");
+const saveBtn = document.getElementById("saveBtn");
+const resetBtn = document.getElementById("resetBtn");
+const cloudStatus = document.getElementById("cloudStatus");
+
+let currentTotal = 0;
+let databaseReady = false;
+
+function calculateTrees() {
+  const cad = Number(cadInput.value);
+  const usd = Number(usdInput.value);
+  const orders = Number(ordersInput.value);
+
+  if ([cad, usd, orders].some((value) => Number.isNaN(value) || value < 0)) {
+    throw new Error("Please enter valid values of zero or more in all three fields.");
+  }
+
+  if (!Number.isInteger(orders)) {
+    throw new Error("The number of website orders must be a whole number.");
+  }
+
+  const convertedCad = cad * CAD_TO_USD_RATE;
+  const combinedUsd = convertedCad + usd;
+  const halfAmount = combinedUsd / 2;
+  const roundedDonation = Math.ceil(halfAmount);
+  const salesTrees = Math.ceil(roundedDonation / TREE_COST_USD);
+  const websiteTrees = orders * TREES_PER_ORDER;
+
+  return salesTrees + websiteTrees;
+}
+
+function showTotal(total) {
+  currentTotal = total;
+  totalTreesEl.textContent = total.toLocaleString();
+  resultNote.textContent = `Your sales donations and online orders will help plant ${total.toLocaleString()} trees.`;
+}
+
+function renderHistory(records) {
+  historyBody.innerHTML = "";
+
+  if (!records.length) {
+    historyBody.innerHTML = '<tr class="empty-row"><td colspan="3">No monthly totals have been saved yet.</td></tr>';
+    return;
+  }
+
+  records
+    .sort((a, b) => (b.year - a.year) || (b.monthNumber - a.monthNumber))
+    .forEach((item) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${item.year}</td>
+        <td>${item.month}</td>
+        <td><strong>${Number(item.totalTrees).toLocaleString()}</strong></td>
+      `;
+      historyBody.appendChild(row);
+    });
+}
+
+function setCloudStatus(message, isError = false) {
+  cloudStatus.textContent = message;
+  cloudStatus.classList.toggle("is-error", isError);
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  statusMessage.textContent = "";
+
+  try {
+    showTotal(calculateTrees());
+  } catch (error) {
+    statusMessage.textContent = error.message;
+  }
+});
+
+saveBtn.addEventListener("click", async () => {
+  statusMessage.textContent = "";
+
+  if (currentTotal <= 0) {
+    statusMessage.textContent = "Calculate the tree total before saving it.";
+    return;
+  }
+
+  if (!databaseReady) {
+    statusMessage.textContent = "The shared database is not connected yet. Please try again shortly.";
+    return;
+  }
+
+  const now = new Date();
+  const year = now.getFullYear();
+  const monthNumber = now.getMonth() + 1;
+  const month = now.toLocaleString("en-US", { month: "long" });
+  const documentId = `${year}-${String(monthNumber).padStart(2, "0")}`;
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving...";
+
+  try {
+    await setDoc(
+      doc(db, COLLECTION_NAME, documentId),
+      {
+        year,
+        month,
+        monthNumber,
+        totalTrees: currentTotal,
+        updatedAt: serverTimestamp()
+      },
+      { merge: true }
+    );
+
+    statusMessage.textContent = `${month} ${year} was saved to the shared database.`;
+  } catch (error) {
+    console.error("Unable to save monthly total:", error);
+    statusMessage.textContent = "The monthly total could not be saved. Please check the Firebase rules and your internet connection.";
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Save Monthly Total";
+  }
+});
+
+resetBtn.addEventListener("click", () => {
+  form.reset();
+  currentTotal = 0;
+  totalTreesEl.textContent = "0";
+  resultNote.textContent = "Enter the donation and order values below, then select Calculate Trees.";
+  statusMessage.textContent = "";
+  cadInput.focus();
+});
+
+onSnapshot(
+  collection(db, COLLECTION_NAME),
+  (snapshot) => {
+    const records = snapshot.docs.map((item) => item.data());
+    const savedTreesTotal = records.reduce((sum, item) => sum + (Number(item.totalTrees) || 0), 0);
+    cumulativeTreesEl.textContent = (STARTING_TREE_TOTAL + savedTreesTotal).toLocaleString();
+    databaseReady = true;
+    renderHistory(records);
+    setCloudStatus("Shared records are connected and visible to everyone using this tool.");
+  },
+  (error) => {
+    console.error("Unable to load monthly history:", error);
+    databaseReady = false;
+    renderHistory([]);
+    setCloudStatus("Unable to connect to the shared database. Check Firebase rules and internet access.", true);
+  }
+);
+
+  </script>
 </body>
 </html>
