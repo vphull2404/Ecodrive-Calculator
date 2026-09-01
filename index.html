@@ -534,7 +534,7 @@
             <div class="result-block cumulative-block">
               <p class="result-label">Total Trees Donated So Far</p>
               <p class="result-value cumulative-value"><strong id="cumulativeTrees">18,011</strong><span>Trees</span></p>
-              <p class="result-note">Includes 18,011 trees donated before monthly tracking began.</p>
+              <p class="result-note">Includes the 18,011 starting tree balance. August 2026 is already included in that balance.</p>
             </div>
           </div>
 
@@ -650,6 +650,10 @@ const TREE_COST_USD = 0.45;
 const TREES_PER_ORDER = 5;
 const COLLECTION_NAME = "monthlyTreeDonations";
 const STARTING_TREE_TOTAL = 18011;
+
+// August 2026 is already included in the 18,011 starting balance,
+// so do not add that saved monthly record a second time.
+const CUMULATIVE_EXCLUDED_MONTHS = new Set(["2026-08"]);
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
@@ -794,8 +798,14 @@ onSnapshot(
   collection(db, COLLECTION_NAME),
   (snapshot) => {
     const records = snapshot.docs.map((item) => item.data());
-    const savedTreesTotal = records.reduce((sum, item) => sum + (Number(item.totalTrees) || 0), 0);
-    cumulativeTreesEl.textContent = (STARTING_TREE_TOTAL + savedTreesTotal).toLocaleString();
+    const savedTreesTotal = records.reduce((sum, item) => {
+      const recordId = `${item.year}-${String(item.monthNumber).padStart(2, "0")}`;
+      if (CUMULATIVE_EXCLUDED_MONTHS.has(recordId)) return sum;
+      return sum + (Number(item.totalTrees) || 0);
+    }, 0);
+
+    cumulativeTreesEl.textContent =
+      (STARTING_TREE_TOTAL + savedTreesTotal).toLocaleString();
     databaseReady = true;
     renderHistory(records);
     setCloudStatus("Shared records are connected and visible to everyone using this tool.");
